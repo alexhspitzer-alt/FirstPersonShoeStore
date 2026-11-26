@@ -58,13 +58,14 @@ create a light.
 Class defaults and object overrides are separate, so customizing one sneaker
 cannot change another sneaker's properties.
 
-## First object
+## Shelves and shoeboxes
 
 `src/world/createShelf.ts` places a brown, five-level open shelf at the
 horizontal center of the store, resting on the floor. It is a `fixture` with
 mass 90 and a width × height × depth of **3.5 × 2.1 × 0.7 metres** (five, three,
 and one grid intervals). Its brown color is `#80502f`. Positive mass makes it
-visible and blocks movement through its footprint. Fifteen colored shoeboxes sit across the five levels. Each has a similar-colored
+visible and blocks movement through its footprint. Fifteen colored shoeboxes sit across the center shelf. Five side-wall shelves
+hold six boxes each, for 45 boxes total. Each has a similar-colored
 lid, shoe-size data, and a high-contrast number label on its aisle-facing end.
 The original dark grey box remains on the middle level. Its hollow base has mass 4; its slightly wider, shallow
 hollow lid is a separate object with mass 1. Both are interactive, movable,
@@ -107,6 +108,19 @@ effect, another eligible pickup swaps hands; inert surfaces retain the held item
 `createFootEquipment` supplies the sock/foot rule and foot-camera hit testing.
 World picking stays on the store camera. This hook supports later item/target
 rules without implementing keys, locks, or any other example now.
+
+## Sneakers and rooms
+
+Each box starts with a matching pair of sneakers in a randomly selected color.
+Tap the lid to remove it. Pick up the open box to tip the sneakers toward you,
+then tap a sneaker to pick it up. Like socks, sneakers can be carried, dropped,
+and worn on either foot. They fit over socks or bare feet; tap a worn shoe to
+remove it, or tap it with another shoe held to swap which item you carry.
+
+The sales floor has six overhead twin-tube fluorescent fixtures and a shopper
+browsing the east shelves. The entrance is decorative. Tap **Employees Only**
+on the north wall to enter the staff room, and tap **Sales Floor** to return.
+Held items and footwear stay with you between rooms.
 
 ## Checkout
 
@@ -194,7 +208,7 @@ if URL-based navigation is ever introduced.
 ## Manual smoke check
 
 Open the dev server or production preview: the floor, walls, and ceiling should
-form a lit store with five shelf levels, labeled boxes, and checkout. Resize between portrait and landscape. Drag to look in all
+form a lit store with six shelves, labeled shoeboxes, and checkout. Resize between portrait and landscape. Drag to look in all
 four directions, then double-tap the floor: exactly one short step should result.
 A single tap or a drag ending on the floor must not move the camera. Double-tap a
 wall: no movement. Try multi-touch and interrupt a gesture by switching apps:
@@ -203,5 +217,5 @@ check that movement stops inside the room. Confirm floor picking after rotation.
 Verify the floor and ceiling grid squares match a step and the four cardinal
 wall colors stay distinguishable.
 
-Natural next milestone: create shoe objects using the equipment slots,
-held-item interaction hook, and each shoebox’s size data.
+Try the full fitting loop: lift a lid, take a shoe from the opened box, and equip
+it over a sock. Enter and return through the staff doors, then take another step.

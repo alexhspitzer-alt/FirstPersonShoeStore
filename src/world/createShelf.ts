@@ -20,7 +20,7 @@ export const SHELF_LEVELS = Array.from({ length: SHELF_LEVEL_COUNT }, (_, index)
 );
 
 /** The class describes the object; the room decides its placement. */
-export function createShelf(scene: Scene): Mesh {
+export function createShelf(scene: Scene, id = CENTER_SHELF.id, x = 0, z = 0, yaw = 0): Mesh {
   const { properties } = CENTER_SHELF;
   const boards = SHELF_LEVELS.map((bottom, index) => {
     const board = CreateBox(`shelf-board-${index}`, {
@@ -43,9 +43,12 @@ export function createShelf(scene: Scene): Mesh {
   // Merge the visible pieces so step blocking uses the complete shelf footprint.
   const shelf = Mesh.MergeMeshes([...boards, ...sides], true, true);
   if (!shelf) throw new Error('Could not construct the center shelf.');
-  shelf.name = CENTER_SHELF.id;
+  shelf.name = id;
+  shelf.position.set(x, 0, z);
+  shelf.rotation.y = yaw;
 
-  const material = new StandardMaterial('center-shelf-brown', scene);
+  const material = scene.getMaterialByName('center-shelf-brown') as StandardMaterial | null
+    ?? new StandardMaterial('center-shelf-brown', scene);
   material.diffuseColor = Color3.FromHexString(properties.color);
   material.specularColor = Color3.Black();
   shelf.material = material;

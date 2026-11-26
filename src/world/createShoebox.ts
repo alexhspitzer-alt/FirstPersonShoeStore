@@ -52,7 +52,8 @@ function makeTray(scene: Scene, definition: ObjectDefinition, openTop: boolean):
   const box = Mesh.MergeMeshes(parts, true, true);
   if (!box) throw new Error(`Could not construct ${definition.id}.`);
   box.name = definition.id;
-  const material = new StandardMaterial(`${definition.id}-material`, scene);
+  const name = `shoebox-cardboard-${color}`;
+  const material = scene.getMaterialByName(name) as StandardMaterial | null ?? new StandardMaterial(name, scene);
   material.diffuseColor = Color3.FromHexString(color);
   material.specularColor = Color3.Black();
   box.material = material;

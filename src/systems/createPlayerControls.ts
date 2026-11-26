@@ -6,14 +6,23 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { CONTROLS, STORE, VIEW } from '../config';
 
+interface WalkableRoom {
+  floor: Mesh;
+  width: number;
+  depth: number;
+  centerX: number;
+}
+
 export function createPlayerControls(scene: Scene, camera: TargetCamera, floor: Mesh) {
+  let room: WalkableRoom = { floor, width: STORE.width, depth: STORE.depth, centerX: 0 };
   let step: { start: Vector3; end: Vector3; elapsed: number } | undefined;
   const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));
 
   function stopBeforeSolid(start: Vector3, end: Vector3): void {
     let allowed = 1;
     for (const mesh of scene.meshes) {
-      if (!mesh.checkCollisions || !mesh.isVisible) continue;
+      if (!mesh.checkCollisions || !mesh.isVisible || !mesh.isEnabled()
+        || (mesh.layerMask & camera.layerMask) === 0 || mesh.isDescendantOf(camera)) continue;
       mesh.computeWorldMatrix(true);
       const box = mesh.getBoundingInfo().boundingBox;
       if (VIEW.eyeHeight < box.minimumWorld.y || VIEW.eyeHeight > box.maximumWorld.y) continue;
@@ -46,6 +55,13 @@ export function createPlayerControls(scene: Scene, camera: TargetCamera, floor: 
   }
 
   return {
+    enterRoom(next: WalkableRoom, position: Vector3, yaw: number): void {
+      room = next;
+      step = undefined;
+      camera.position.copyFrom(position);
+      camera.rotation.set(0, yaw, 0);
+    },
+
     look(deltaX: number, deltaY: number): void {
       camera.rotation.y -= deltaX * CONTROLS.lookRadiansPerPixel;
       camera.rotation.x = clamp(
@@ -63,16 +79,15 @@ export function createPlayerControls(scene: Scene, camera: TargetCamera, floor: 
       const hit = scene.pick(x, y, (mesh) => mesh.isEnabled() && mesh.isVisible
         && mesh.isPickable && (mesh.layerMask & camera.layerMask) !== 0, false, camera);
       // Pick all visible surfaces, so a wall/ceiling occludes the floor behind it.
-      if (!hit?.hit || hit.pickedMesh !== floor || !hit.pickedPoint) return;
+      if (!hit?.hit || hit.pickedMesh !== room.floor || !hit.pickedPoint) return;
       const direction = hit.pickedPoint.subtract(camera.position);
       direction.y = 0;
       const distance = direction.length();
       if (distance < 0.001) return;
       const end = camera.position.add(direction.scale(Math.min(CONTROLS.stepDistance, distance) / distance));
-      // Simple rectangular bounds for this empty room; no physics dependency.
-      const halfWidth = STORE.width / 2 - CONTROLS.wallClearance;
-      const halfDepth = STORE.depth / 2 - CONTROLS.wallClearance;
-      end.x = clamp(end.x, -halfWidth, halfWidth);
+      const halfWidth = room.width / 2 - CONTROLS.wallClearance;
+      const halfDepth = room.depth / 2 - CONTROLS.wallClearance;
+      end.x = clamp(end.x, room.centerX - halfWidth, room.centerX + halfWidth);
       end.z = clamp(end.z, -halfDepth, halfDepth);
       end.y = VIEW.eyeHeight;
       stopBeforeSolid(camera.position, end);

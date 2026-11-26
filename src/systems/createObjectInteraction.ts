@@ -22,6 +22,9 @@ export interface ObjectInteractionOptions {
   /** Additional views/targets can participate without changing pointer gestures. */
   pickTarget?(x: number, y: number, held: Mesh | undefined): Mesh | null;
   onPickup?(mesh: Mesh): void;
+  interactTarget?(target: Mesh): boolean;
+  /** Optional viewing angle for an uncovered container while carried. */
+  carryPitch?(mesh: Mesh): number;
   /** True consumes the tap. False falls back to ordinary pickup/drop behavior. */
   useHeldObject?(action: HeldObjectAction): boolean;
 }
@@ -36,6 +39,7 @@ export function createObjectInteraction(
 ) {
   const definitions = new Map(objects.map((object) => [object.id, object]));
   let held: Mesh | undefined;
+  let inspectionPitch = 0;
   const falls = new Map<Mesh, { restingY: number; speed: number }>();
   let supported: { mesh: Mesh; base: Mesh; lastBaseCenter: Vector3 } | undefined;
 
@@ -86,7 +90,10 @@ export function createObjectInteraction(
     const ray = new Ray(new Vector3(mesh.position.x, bottom + 0.001, mesh.position.z), Vector3.Down(), 100);
     // Use actual shelf triangles, not its enclosing collision box: open levels
     // let the shoebox settle on whichever board is directly below it.
-    const support = scene.pickWithRay(ray, (candidate) => candidate !== mesh && candidate !== supported?.mesh && candidate.isVisible && candidate.checkCollisions);
+    const support = scene.pickWithRay(ray, (candidate) => candidate !== mesh
+      && candidate !== supported?.mesh && !candidate.isDescendantOf(mesh)
+      && candidate.isEnabled() && candidate.isVisible && candidate.checkCollisions
+      && (candidate.layerMask & camera.layerMask) !== 0);
     let supportHeight = support?.hit && support.pickedPoint ? support.pickedPoint.y : 0;
     // The center ray can pass through a hollow box. Check whether the lid's
     // footprint actually crosses any of its four thin walls instead.
@@ -126,7 +133,8 @@ export function createObjectInteraction(
     if (!held) return;
     moveSupported();
     const mesh = held;
-    mesh.setParent(null); // Keeps the world-space position and orientation.
+    mesh.setParent(null); // Keep the world-space position on release.
+    if (inspectionPitch) mesh.rotation.set(0, mesh.rotation.y, 0);
     startFall(mesh);
     held = undefined;
   }
@@ -163,6 +171,7 @@ export function createObjectInteraction(
       if (held && options.useHeldObject?.({
         held, definition: definitions.get(held.name)!, target: picked, releaseHeld,
       })) return true;
+      if (options.interactTarget?.(picked)) return true;
       const definition = definitions.get(picked.name);
       const canPickup = definition && definition.properties.interactive
         && definition.properties.movable && definition.properties.mass < MAX_PICKUP_MASS
@@ -187,7 +196,8 @@ export function createObjectInteraction(
       picked.setParent(camera);
       picked.layerMask = camera.layerMask;
       picked.position.copyFrom(HOLD_OFFSET);
-      picked.rotation.set(0, 0, 0);
+      inspectionPitch = supported ? 0 : options.carryPitch?.(picked) ?? 0;
+      picked.rotation.set(inspectionPitch, 0, 0);
       moveSupported();
       return true;
     },

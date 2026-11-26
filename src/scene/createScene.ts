@@ -5,13 +5,15 @@ import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
 import { createCamera } from '../camera/createCamera';
-import { RENDERING } from '../config';
+import { RENDERING, STAFF_ROOM } from '../config';
 import { createStore } from '../world/createStore';
-import { createShelf } from '../world/createShelf';
 import { createShelfStock } from '../world/createShelfStock';
 import { createPlayerFeet } from '../player/createPlayerFeet';
 import { createSocks } from '../player/createSocks';
 import { createFootEquipment } from '../systems/createFootEquipment';
+import { createFluorescents } from '../world/createFluorescents';
+import { createDoors } from '../world/createDoors';
+import { createCustomer } from '../world/createCustomer';
 import { createCheckout } from '../world/createCheckout';
 
 export function createScene(engine: Engine) {
@@ -27,12 +29,15 @@ export function createScene(engine: Engine) {
   fill.intensity = RENDERING.directionalIntensity;
 
   const floor = createStore(scene);
-  createShelf(scene);
+  const staffFloor = createStore(scene, STAFF_ROOM, STAFF_ROOM.centerX, 'staff-');
+  createFluorescents(scene);
+  const doors = createDoors(scene);
   const stock = createShelfStock(scene);
   createCheckout(scene);
+  createCustomer(scene);
   const camera = createCamera(scene);
   const feet = createPlayerFeet(scene, camera);
   const socks = createSocks(scene);
-  const equipment = createFootEquipment(scene, feet, socks);
-  return { scene, camera, floor, feet, stock, socks, equipment };
+  const equipment = createFootEquipment(scene, feet, socks, stock.shoes);
+  return { scene, camera, floor, staffFloor, feet, stock, socks, equipment, doors };
 }

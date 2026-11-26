@@ -63,8 +63,8 @@ test('feet stay floor-anchored, hide in forward views, and frame low when lookin
 test('all stock has size labels and is registered for independent box/lid pickup', () => {
   const engine = new NullEngine();
   const { scene, camera, stock } = createScene(engine);
-  assert.equal(stock.restingPairs.length, 15);
-  assert.equal(stock.definitions.length, 30);
+  assert.equal(stock.restingPairs.length, 45);
+  assert.equal(stock.definitions.length, 180);
   const objects = createObjectInteraction(scene, camera, stock.definitions, stock.restingPairs);
   for (const [boxId, lidId] of stock.restingPairs) {
     const box = scene.getMeshByName(boxId)!;

@@ -7,10 +7,15 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { CONTROLS, STORE } from '../config';
 
-export function createStore(scene: Scene): Mesh {
-  const { width, depth, height, shellThickness: thickness, colors } = STORE;
+type RoomShell = {
+  width: number; depth: number; height: number; shellThickness: number;
+  colors: Record<keyof typeof STORE.colors, string>;
+};
+
+export function createStore(scene: Scene, room: RoomShell = STORE, centerX = 0, prefix = ''): Mesh {
+  const { width, depth, height, shellThickness: thickness, colors } = room;
   const material = (name: string, color: string): StandardMaterial => {
-    const result = new StandardMaterial(name, scene);
+    const result = new StandardMaterial(prefix + name, scene);
     result.diffuseColor = Color3.FromHexString(color);
     result.specularColor = Color3.Black();
     return result;
@@ -28,8 +33,8 @@ export function createStore(scene: Scene): Mesh {
     position: readonly [number, number, number],
     surface: StandardMaterial,
   ): Mesh => {
-    const mesh = CreateBox(name, size, scene);
-    mesh.position.set(...position);
+    const mesh = CreateBox(prefix + name, size, scene);
+    mesh.position.set(position[0] + centerX, position[1], position[2]);
     mesh.material = surface;
     return mesh;
   };
@@ -58,9 +63,10 @@ export function createStore(scene: Scene): Mesh {
     lines.push([new Vector3(-width / 2 + inset, 0, z), new Vector3(width / 2 - inset, 0, z)]);
   }
   const addGrid = (name: string, y: number, color: string): void => {
-    const grid = CreateLineSystem(name, {
+    const grid = CreateLineSystem(prefix + name, {
       lines: lines.map(line => line.map(point => new Vector3(point.x, y, point.z))),
     }, scene);
+    grid.position.x = centerX;
     grid.color = Color3.FromHexString(color);
     grid.isPickable = false; // Taps still pick the floor beneath the lines.
   };

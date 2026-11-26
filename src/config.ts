@@ -18,6 +18,24 @@ export const STORE = {
   },
 } as const;
 
+export const STAFF_ROOM = {
+  centerX: 18,
+  width: 5,
+  depth: 5.6,
+  height: 2.8,
+  shellThickness: STORE.shellThickness,
+  colors: { ...STORE.colors, floor: '#929b9f', north: '#9daeb3', east: '#b8bab2', south: '#a5b3b2', west: '#b8bab2' },
+} as const;
+
+// Along the side walls, leaving clear space at the entrance and checkout.
+export const SIDE_SHELVES = [
+  { x: -3.58, z: -3.5, yaw: -Math.PI / 2 },
+  { x: -3.58, z: 0.25, yaw: -Math.PI / 2 },
+  { x: -3.58, z: 4, yaw: -Math.PI / 2 },
+  { x: 3.58, z: -4.25, yaw: Math.PI / 2 },
+  { x: 3.58, z: 4.95, yaw: Math.PI / 2 },
+] as const;
+
 export const VIEW = {
   eyeHeight: 1.65,
   x: -STORE.width * 0.32,

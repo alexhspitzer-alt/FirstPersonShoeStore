@@ -80,8 +80,8 @@ test('nearby targets are not overshot and steps stop inside the room boundary', 
   h.controls.stepAt(...h.screen(near));
   h.controls.update(1);
   assert(Math.abs(h.camera.position.z - (-2.8)) < 1e-5);
-  h.camera.position.set(STORE.width / 2 - 0.3, VIEW.eyeHeight, -3);
-  const edge = new Vector3(STORE.width / 2 - 0.01, 0, -3);
+  h.camera.position.set(STORE.width / 2 - 0.3, VIEW.eyeHeight, -1.7);
+  const edge = new Vector3(STORE.width / 2 - 0.01, 0, -1.7);
   h.camera.setTarget(edge.add(new Vector3(0, 0.8, 0)));
   h.controls.stepAt(...h.screen(edge));
   h.controls.update(1);

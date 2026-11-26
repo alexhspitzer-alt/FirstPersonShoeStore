@@ -3,14 +3,20 @@ import { createScene } from '../scene/createScene';
 import { attachPointerControls } from '../input/attachPointerControls';
 import { createPlayerControls } from '../systems/createPlayerControls';
 import { createObjectInteraction } from '../systems/createObjectInteraction';
+import { createRoomTravel } from '../systems/createRoomTravel';
 
 export function startApp(canvas: HTMLCanvasElement): () => void {
   const engine = createEngine(canvas);
-  const { scene, camera, floor, feet, stock, socks, equipment } = createScene(engine);
+  const game = createScene(engine);
+  const { scene, camera, floor, feet, stock, socks, equipment } = game;
   const player = createPlayerControls(scene, camera, floor);
   const objects = createObjectInteraction(scene, camera,
     [...stock.definitions, ...socks.map((sock) => sock.definition)],
-    stock.restingPairs, equipment.interaction);
+    stock.restingPairs, {
+      ...equipment.interaction,
+      interactTarget: createRoomTravel(player, game),
+      carryPitch: stock.carryPitch,
+    });
   const detachControls = attachPointerControls(canvas, { ...player, tapAt: objects.tapAt });
   const render = (): void => {
     const deltaSeconds = engine.getDeltaTime() / 1000;
